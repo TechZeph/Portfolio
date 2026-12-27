@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample security assessment (redacted) — Zeph</title>
+<style>
+  :root{--ink:#111820;--dim:#4b5763;--line:#d6dde4;--accent:#b06a00;--soft:#f5f7f9;--hi:#a3231c;--med:#a86a00;--low:#3d6b35;--info:#3d5b7a}
+  @page{size:A4;margin:16mm 15mm 18mm}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:#eef1f4}
+  .sheet{max-width:820px;margin:0 auto;background:#fff;padding:44px 52px 56px}
+  header.rep{border-bottom:3px solid var(--ink);padding-bottom:16px;margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+  h1{font-size:1.75rem;line-height:1.2;margin:0 0 8px}
+  .sub{color:var(--dim);margin:0;font-size:.95rem}
+  h2{font-size:1.12rem;margin:30px 0 10px;padding-top:4px}
+  h3{font-size:1rem;margin:20px 0 6px}
+  p{margin:0 0 10px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}
+  .findings td:nth-child(2){white-space:nowrap}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--soft);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+  .sev{font-weight:650;white-space:nowrap}
+  .sev.high{color:var(--hi)} .sev.med{color:var(--med)} .sev.low{color:var(--low)} .sev.info{color:var(--info)}
+  .notice{background:var(--soft);border-left:4px solid var(--accent);padding:12px 14px;font-size:13.5px;margin:0 0 20px}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;font-size:13.5px;margin:0 0 8px}
+  .kv dt{color:var(--dim)} .kv dd{margin:0}
+  code{background:var(--soft);padding:1px 5px;font-size:12.5px;border-radius:3px;font-family:ui-monospace,Consolas,monospace}
+  .finding{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px;break-inside:avoid}
+  .finding h3{margin:0 0 8px;font-size:1rem}
+  .finding dl{display:grid;grid-template-columns:92px 1fr;gap:4px 12px;margin:0;font-size:13px}
+  .finding dt{color:var(--dim);font-weight:600} .finding dd{margin:0}
+  ul{margin:0 0 10px;padding-left:20px}
+  li{margin-bottom:4px}
+  footer.rep{margin-top:34px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--dim)}
+  @media print{
+    body{background:#fff}
+    .sheet{max-width:none;padding:0;margin:0}
+    h2{break-after:avoid} table{break-inside:auto} tr{break-inside:avoid}
+    .noprint{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header class="rep">
+  <p class="eyebrow">Sample deliverable · redacted</p>
+  <h1>Security assessment — home network, 5 devices</h1>
+  <p class="sub">Prioritised findings, evidence and remediation from a real read-only assessment of my own home network (27 December 2026). Addresses, identifiers and exact request paths are masked.</p>
+</header>
+
+<div class="notice">
+  <b>How to read this sample.</b> This is a genuine report produced by my assessment workflow (the Cairn engine), not a mock-up.
+  All findings, severity ratings, device classes and remediation are as delivered. MAC addresses, IP addresses, device hostnames,
+  SSIDs, certificates' serials and the exact request paths/OIDs for the exploitable endpoints have been replaced with
+  <code>[redacted]</code> labels. The client, engagement reference and dates are real.
+</div>
+
+<dl class="kv">
+  <dt>Engagement</dt><dd>Read-only network security assessment (internal, self-owned network)</dd>
+  <dt>Window</dt><dd>2026-12-27, ~03:00–16:00 UTC (point-in-time snapshot)</dd>
+  <dt>Scope</dt><dd>One /24 LAN segment, 5 hosts including the assessment host</dd>
+  <dt>Constraints adhered to</dt><dd>No configuration changes, no credential or default-password attempts, no state-changing
+    requests, no denial-of-service testing, no exploitation. Read-only probes only.</dd>
+  <dt>Deliverables</dt><dd>This assessment, the full evidence tree (313 files, 4.4 MB) and a SHA-256 manifest for integrity checks</dd>
+</dl>
+
+<h2>1. Executive summary</h2>
+<p>No unauthenticated remote code execution or authentication bypass was confirmed. The assessment did confirm
+<b>unauthenticated disclosure of the identities of connected Wi-Fi clients from the ISP router</b> — hostnames,
+IP addresses, MAC addresses and signal strength — through a status endpoint that answers without a session.
+The material risks sit on two planes: the <b>router's administrative interface</b> (credentials sent over plain HTTP,
+a JavaScript-readable session cookie, no CSRF protection, TLS 1.0/1.1 accepted, a 1024-bit self-signed certificate)
+and the <b>unauthenticated control and casting surfaces of the media streamer</b> (a DIAL app-control interface and
+expired-certificate casting services).</p>
+<p>Of the 14 findings, one is rated High, six Medium (two of them conditional on a software build number that cannot be
+observed without owner access), four Low and three are informational results. Three assessment gaps remain open;
+two are auth-gated items outside read-only reach and one could not be closed because a device stayed in power-saving
+sleep throughout the window.</p>
+
+<h2>2. Asset inventory (confirmed ceiling: 5 hosts)</h2>
+<table>
+  <tr><th>Label</th><th>Device class</th><th>Exposure</th><th>Significant findings</th></tr>
+  <tr><td>Router</td><td>ISP cable gateway (Hub 3-class)</td><td>TCP 80, 443 only (full 1–65535 scan); no LAN UPnP/SSDP reply</td><td>F-01, F-02, F-03, F-05, F-09, F-13</td></tr>
+  <tr><td>Media streamer</td><td>Streaming stick, Fire OS 7-class</td><td>7 TCP ports (casting, control, discovery); ADB closed</td><td>F-04, F-06, F-07, F-14</td></tr>
+  <tr><td>Phone</td><td>Android phone-class</td><td>No TCP/UDP services at all: 65,535 v4 + 65,535 v6 ports refused</td><td>F-11 (informational)</td></tr>
+  <tr><td>Tablet</td><td>Android tablet-class</td><td>3 dynamic listeners, including SIP over TCP; no banner</td><td>F-08</td></tr>
+  <tr><td>Assessment host</td><td>Wired Linux workstation</td><td>Not a target</td><td>—</td></tr>
+</table>
+
+<h2>3. Prioritised findings</h2>
+<table class="findings">
+  <tr><th>#</th><th>ID</th><th>Severity</th><th>Finding</th><th>Asset</th></tr>
+  <tr><td>1</td><td>F-01</td><td class="sev high">High</td><td>Admin credentials sent over unencrypted HTTP (Base64 only); session cookie readable by JavaScript; no CSRF token</td><td>Router</td></tr>
+  <tr><td>2</td><td>F-13</td><td class="sev med">Medium</td><td>Unauthenticated status walk discloses the Wi-Fi client table: hostnames, IPv4/IPv6 addresses, MACs, signal strength</td><td>Router</td></tr>
+  <tr><td>3</td><td>F-02</td><td class="sev med">Medium</td><td>HTTPS accepts TLS 1.0 and 1.1; RSA-1024 self-signed certificate valid to 2044; TLS 1.3 rejected</td><td>Router</td></tr>
+  <tr><td>4</td><td>F-03</td><td class="sev med">Medium</td><td>Unauthenticated status endpoint discloses 335 SNMP OID values (gateway identifiers, DOCSIS telemetry, event logs)</td><td>Router</td></tr>
+  <tr><td>5</td><td>F-04</td><td class="sev med">Medium</td><td>Unauthenticated DIAL control surface (device description and app endpoints; app launch not attempted)</td><td>Media streamer</td></tr>
+  <tr><td>6</td><td>F-05</td><td class="sev med">Medium (caveated)</td><td>Router patch/version gap, mapped at device-family level (four candidate CVEs; applicability unconfirmed)</td><td>Router</td></tr>
+  <tr><td>7</td><td>F-14</td><td class="sev med">Medium (conditional)</td><td>Media-device CVE mapping: preconditions present for a 2023 JPAKE/PIN trio; applies only if OS build &lt; 7.6.3.3 (not observable pre-auth)</td><td>Media streamer</td></tr>
+  <tr><td>8</td><td>F-06</td><td class="sev low">Low</td><td>Casting service holds an expired certificate; companion plaintext endpoint rejects unauthenticated requests</td><td>Media streamer</td></tr>
+  <tr><td>9</td><td>F-07</td><td class="sev low">Low</td><td>Restricted, unidentified services (one mutual-TLS, one reset-on-data, one 404 daemon) plus mDNS/SSDP advertising</td><td>Media streamer</td></tr>
+  <tr><td>10</td><td>F-08</td><td class="sev low">Low</td><td>Dynamic unidentified listeners: SIP/TCP (IPv6), a 5-second idle-close IPv4 port, a rotating ephemeral port; no CVE mappable pre-auth</td><td>Tablet</td></tr>
+  <tr><td>11</td><td>F-09</td><td class="sev low">Low</td><td>Missing HTTP security headers (no HSTS, CSP, X-Content-Type-Options or Referrer-Policy)</td><td>Router</td></tr>
+  <tr><td>12</td><td>F-10</td><td class="sev info">Info</td><td>Remote management and UPnP settings are auth-gated; no LAN-side UPnP exposure observed; WAN side out of scope</td><td>Router</td></tr>
+  <tr><td>13</td><td>F-11</td><td class="sev info">Info</td><td>Phone exposes no services: full IPv4 and IPv6 TCP closure confirmed (65,535 ports each), all targeted UDP closed</td><td>Phone</td></tr>
+  <tr><td>14</td><td>F-12</td><td class="sev info">Info</td><td>Inventory limits: randomised MACs, power-save transience (one device unreachable for the whole window), discovery needs repeat runs</td><td>LAN</td></tr>
+</table>
+
+<p style="font-size:13px;color:var(--dim)">Severity legend — <b>High</b>: practical LAN-adjacent compromise path or credential theft.
+<b>Medium</b>: meaningful exposure or weakness requiring LAN access or user interaction. <b>Low</b>: limited-impact
+hygiene or attack-surface issue. <b>Info</b>: negative or observational result. <b>Conditional / caveated</b>: public-advisory
+mapping whose applicability depends on a build or configuration value that is not observable without owner access.</p>
+
+<h2>4. Findings in detail (selected)</h2>
+
+<div class="finding">
+  <h3>F-01 — Router admin login over cleartext-equivalent HTTP, JavaScript-readable cookie, no CSRF <span class="sev high">· High</span></h3>
+  <dl>
+    <dt>Asset</dt><dd>Router, ports 80 and 443</dd>
+    <dt>Observed</dt><dd>HTTP and HTTPS serve the same single-page admin application. The static login logic builds
+      the login request as <code>login?arg=&lt;Base64(url-encoded user:pass)&gt;</code> with no nonce and no CSRF token, and stores
+      the credential in a JavaScript-created cookie with no <code>HttpOnly</code>, <code>Secure</code> or
+      <code>SameSite</code> attribute. Because the admin UI is also served over plain HTTP, any on-path observer on the
+      LAN can recover admin credentials. Base64 is an encoding, not encryption. No login attempt was made.</dd>
+    <dt>Evidence</dt><dd>Admin application JavaScript showing the cookie write and client-side Base64 decode; response headers
+      for both HTTP and HTTPS roots; login-page pre-auth configuration response.</dd>
+    <dt>Reproduction</dt><dd>Read-only: fetch the admin root over HTTP and HTTPS and compare headers; read the static
+      authentication script. Paths withheld for this sample.</dd>
+    <dt>Remediation</dt><dd>Disable HTTP admin (close or redirect port 80) and enforce HTTPS with HSTS; replace the
+      JavaScript-readable cookie with a server-side session cookie marked <code>HttpOnly; Secure; SameSite=Strict</code>;
+      add per-session CSRF tokens to every state-changing action; restrict the admin interface to a trusted wired management
+      segment; use a unique strong password.</dd>
+  </dl>
+</div>
+
+<div class="finding">
+  <h3>F-13 — Unauthenticated disclosure of the Wi-Fi client table <span class="sev med">· Medium</span></h3>
+  <dl>
+    <dt>Asset</dt><dd>Router, unauthenticated status interface</dd>
+    <dt>Observed</dt><dd>A status-walk endpoint returns HTTP 200 with a ~7.8 KB table of associated clients without any session:
+      client hostnames, IPv4 and IPv6 addresses, MAC addresses and vendor prefixes, signal strength and which radio band
+      each client is on. Two clients were listed and were also identified by name (a phone and a tablet); the enumeration
+      reproduced on four separate re-checks through the day. Neighbouring wireless configuration tables, the client-list
+      endpoint and all firmware/serial fields correctly returned 401.</dd>
+    <dt>Evidence</dt><dd>Four captured responses and their headers across the day (i018, i020, i021, i023); 22-point
+      auth-boundary probe showing which subtrees are readable; schema analysis of the 21 table columns showing only 5 are
+      documented in the device's own MIB.</dd>
+    <dt>Reproduction</dt><dd>Read-only single GET to the status-walk endpoint (exact path and object identifier withheld
+      for this sample).</dd>
+    <dt>Remediation</dt><dd>Require authentication on all SNMP-derived status endpoints; disable LAN SNMP; restrict status
+      surfaces to a trusted management segment; request an ISP firmware fix. Until fixed, avoid descriptive device
+      hostnames, which leak device owner and type.</dd>
+  </dl>
+</div>
+
+<div class="finding">
+  <h3>F-02 — Router HTTPS accepts TLS 1.0/1.1 with an RSA-1024 self-signed certificate <span class="sev med">· Medium</span></h3>
+  <dl>
+    <dt>Asset</dt><dd>Router, port 443</dd>
+    <dt>Observed</dt><dd>TLS 1.0 and TLS 1.1 complete a handshake (<code>ECDHE-RSA-AES128-SHA</code>); TLS 1.2 succeeds;
+      TLS 1.3 is rejected. Certificate: self-signed, RSA 1024-bit, serial 1, valid 2015-07-16 → 2044-09-11,
+      common name <code>localhost.localdomain</code>. OpenSSL reports <code>verify error:num=66:EE certificate key too weak</code>.</dd>
+    <dt>Evidence</dt><dd>Certificate dump, OpenSSL client transcripts for TLS 1.0, 1.1, 1.2 and 1.3.</dd>
+    <dt>Reproduction</dt><dd><code>openssl s_client -connect &lt;router&gt;:443 -tls1</code> (and <code>-tls1_1</code>, <code>-tls1_3</code>)</dd>
+    <dt>Remediation</dt><dd>Disable TLS 1.0/1.1, require TLS 1.2+; replace the 1024-bit certificate with a ≥2048-bit
+      (preferably EC) certificate; if the ISP cannot update the firmware, treat the admin plane as legacy and isolate it.</dd>
+  </dl>
+</div>
+
+<div class="finding">
+  <h3>F-14 — Media-device CVE mapping conditional on an unobservable OS build <span class="sev med">· Medium (conditional)</span></h3>
+  <dl>
+    <dt>Asset</dt><dd>Media streamer (Fire OS 7-class)</dd>
+    <dt>Observed</dt><dd>Pre-auth version tokens only: model identifier, DIAL version 2.2.1, casting protocol v2, an expired
+      casting certificate and a freshly issued companion certificate. No OS build number or Android security-patch level is
+      disclosed by any pre-auth surface, and ADB is closed. Mapping against the vendor product's ~13 known CVEs found
+      the preconditions for a 2023 trio (improper JPAKE implementation, scripting injection, service registration) all
+      present on the casting services; applicability hinges on build &lt; 7.6.3.3. The DIAL CORS reflection issue is fixed
+      at 2.2.1; local-only privilege issues are not LAN-reachable.</dd>
+    <dt>Evidence</dt><dd>NVD snapshots for Fire OS and the device family; mDNS/SSDP captures; TLS certificate dumps;
+      DIAL endpoint responses; written mapping table with verdicts per advisory.</dd>
+    <dt>Reproduction</dt><dd>Public-source lookups plus read-only GET/TLS probes to the device while awake.</dd>
+    <dt>Remediation</dt><dd>Owner-authenticated check of the OS build and patch level; keep the device updated; keep ADB
+      debugging off; disable casting features if unused; place the device on an isolated IoT segment with client isolation.</dd>
+  </dl>
+</div>
+
+<h2>5. Recommended remediation sequence</h2>
+<ol>
+  <li><b>Router admin plane (F-01, F-02, F-09).</b> Disable HTTP admin; HTTPS only with TLS 1.2/1.3 and HSTS; replace the
+    weak certificate; fix cookie flags and add CSRF protection; restrict admin to a wired or trusted management SSID;
+    unique strong password.</li>
+  <li><b>Remove unauthenticated router data (F-03, F-13).</b> Require authentication on every status and SNMP-derived
+    endpoint; disable LAN SNMP; restrict status surfaces; avoid descriptive Wi-Fi client hostnames.</li>
+  <li><b>Firmware and ISP verification (F-05, F-10).</b> Confirm the exact running firmware and patch level with the ISP;
+    request a patched build or replacement if end-of-life; verify remote administration and UPnP are disabled in the
+    authenticated UI.</li>
+  <li><b>Segment IoT, casting and mobile devices (F-04, F-06, F-07, F-08, F-14).</b> Isolated IoT/guest segment with client
+    isolation; block IoT → router-admin traffic; disable cross-segment mDNS/SSDP reflection; update device OS and disable
+    unused casting/SIP features.</li>
+  <li><b>Close the assessment gaps with owner authorisation (G-01, G-02, G-04).</b> Authenticated read-only export of Wi-Fi
+    settings (SSID, security mode, WPS, guest network, client isolation); confirm the media device's OS build; identify the
+    tablet and its patch level.</li>
+  <li><b>Operational hygiene (F-11, F-12).</b> Labelled asset inventory for randomised-MAC clients; DHCP logging; periodic
+    authenticated review rather than relying on single ping sweeps.</li>
+</ol>
+
+<h2>6. Gaps and explicitly unassessed items</h2>
+<table>
+  <tr><th>ID</th><th>Gap</th><th>Status</th></tr>
+  <tr><td>G-01</td><td>Wi-Fi security settings and guest/IoT segmentation (SSID, security mode, WPS, client isolation)</td><td>Partially assessed read-only; the remaining fields are auth-gated (401) on this firmware</td></tr>
+  <tr><td>G-02</td><td>Non-router patch-level mapping</td><td>Media device mapped conditionally; tablet has no observable version pre-auth</td></tr>
+  <tr><td>G-03</td><td>Phone IPv6 TCP tail pending at an earlier revision</td><td>Resolved — full 65,535-port scan completed, 0 open</td></tr>
+  <tr><td>G-04</td><td>Media device SSID/band placement</td><td>Open — device asleep for the entire window; a 6-hour poller was left running</td></tr>
+</table>
+<p>Out of scope by design: WAN-side reachability, router authenticated configuration contents, credential or default-password
+testing, destructive or state-changing tests, pairing/commissioning flows, and anything outside the in-scope /24.</p>
+
+<h2>7. Evidence handling and integrity</h2>
+<p>Every observation in this report is backed by a captured artefact — response bodies, headers, scan logs, certificate
+dumps and probe transcripts — stored in a structured evidence tree (313 files, 4.4 MB for this engagement) with a SHA-256
+manifest so the client can verify nothing was altered after delivery. Findings are traceable to evidence by ID, and
+each finding records how to reproduce it read-only, what the expected result is and why the remediation matters.</p>
+<p>The engagement was performed under a written scope with explicit constraints (read-only, no credentials, no
+state-changing requests). Negative results are reported with the same rigour as positive ones — for example the phone
+appearing in the finding list with "no services exposed" and the full port count behind that conclusion.</p>
+
+<div class="notice" style="margin-top:26px">
+  <b>Redaction note.</b> In this public sample: IP addresses are replaced with labels (Router / Phone / Tablet /
+  Media streamer / LAN); MAC addresses, hostnames, device identifiers, certificate serial numbers and SSID/band indices are
+  removed; and the exact request paths and object identifiers for the unauthenticated endpoints are withheld so the sample
+  cannot be used as a how-to against an unpatched gateway. Finding counts, severities, evidence counts, timings and
+  remediation are unchanged from the delivered report.
+</div>
+
+<footer class="rep">
+  Sample security assessment · redacted for publication · produced with the Cairn assessment engine ·
+  contact: techzeph@gmail.com · more at techzeph.github.io/portfolio
+</footer>
+
+</div>
+</body>
+</html>
