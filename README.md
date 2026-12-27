@@ -39,3 +39,9 @@ with any screenshot tool if a site changes. `dukespoboys.com` was left out on pu
 
 Prices live in `index.html` under the "What I can do for you" list. Keep the "from £"
 prices — they anchor and stop people assuming you are either free or expensive.
+
+Security pricing is in the two `table.tiers` blocks ("Security assessment prices" and "Ongoing monitoring"):
+tiers mirror `~/Workspace/repos/cairn-services/docs/04-service-tiers.md` (Surface £295, Trail £745,
+Ridge £1,450, Summit £2,950; Watch Lite £99, Watch £249, Watch Pro £449 per month). The tables keep the
+same four-column order (name, what you get, turnaround/response, price) because the `@media(max-width:640px)`
+CSS restacks them into cards by column position — keep that order if you add rows.
