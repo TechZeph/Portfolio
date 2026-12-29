@@ -41,6 +41,25 @@ it can become another "demo" card.
 `NG Electrical Services` was removed 2026-12-29 — that rebuild isn't live yet, so it isn't
 Zeph's work on display.
 
+## Security reports
+
+`assets/` holds three PDFs, all anonymised/redacted copies:
+
+| File | What it is |
+|---|---|
+| `external-security-assessment-phases-1-5.pdf` | External security assessment, Phases 1–5 — technical report, 69 pp (Annexes A–H) |
+| `external-security-assessment-phases-1-5-plain-english.pdf` | Same assessment, plain-English companion, 16 pp |
+| `sample-security-assessment.pdf` | Home-network assessment sample, 6 pp |
+
+The Phases 1–5 pair is the **portfolio edition** of a real authorised external assessment
+(redacted: client name, companies, people, partner agencies, domains, IPs and tracking IDs →
+labels). Source of truth is
+`~/Workspace/repos/cairn-services/reports/floorgiants-endtoend-2026-12-28/portfolio-redacted/`
+(mirrors in the engagement repo and the vault); the redaction scripts and mapping stay in
+`cairn-services/scripts/` and are never published. Rebuild with `build_report_pdf.py` on the
+specs in that folder. **Publishing needs the client's consent** — the engagement is real, even
+though the copy is anonymised.
+
 ## GitHub links
 
 None — project repos are private. Website cards link only to the live site; the two case
@@ -51,5 +70,5 @@ in the repo), so publishing it would give away the business playbook.
 ## Project list
 
 The site is portfolio-first, not a sales page — there is no pricing anywhere on it. Live work
-cards live under "Live projects"; the security sample under "Security work". Pricing lives in
+cards live under "Live projects"; the three redacted reports under "Security work". Pricing lives in
 `~/Workspace/repos/cairn-services/docs/04-service-tiers.md` and in the cairn-services project only.

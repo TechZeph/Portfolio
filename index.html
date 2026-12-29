@@ -25,11 +25,12 @@
   .card a{color:var(--accent);font-size:.9rem;text-decoration:none;font-weight:600}
   .card a:hover{text-decoration:underline}
   .tag{display:inline-block;font-size:.72rem;font-weight:600;color:var(--accent);border:1px solid #3a3320;background:#1b180e;padding:3px 8px;border-radius:99px;margin-bottom:10px;letter-spacing:.04em;text-transform:uppercase}
-  .sample{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:18px 20px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .sample{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:18px 20px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
   .sample h3{margin:0 0 6px;font-size:1.05rem}
   .sample p{margin:0 0 12px;color:var(--dim);font-size:.94rem;flex:1;min-width:240px}
-  .sample a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+  .sample a{color:var(--accent);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
   .sample a:hover{text-decoration:underline}
+  .sample .links{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
   .grid2{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
   .project{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
   .project h3{margin:0 0 8px;font-size:1.05rem}
@@ -73,8 +74,20 @@
 <h2>Security work</h2>
 <div class="sample">
   <div>
-    <h3>Sample assessment report</h3>
-    <p>A real redacted report from a home-network engagement: 14 prioritised findings with evidence, read-only reproduction steps and a remediation sequence, drawn from a 313-file evidence tree with a SHA-256 integrity manifest. Addresses, identifiers and endpoint paths are masked in this public copy.</p>
+    <span class="tag">Anonymised report</span>
+    <h3>External security assessment — Phases 1 to 5</h3>
+    <p>A real end-to-end assessment, anonymised for publication: passive reconnaissance, attack-surface enumeration, vulnerability assessment, offline close-out and validated exploitation, across 49 inventoried assets. 20 confirmed Phase 3 weaknesses plus 8 validated Phase 5 findings (1 High, 4 Medium, 3 Low). Client identity, people, hostnames and addresses are replaced with labels; findings, severities, counts and evidence hashes are as delivered.</p>
+  </div>
+  <div class="links">
+    <a href="assets/external-security-assessment-phases-1-5.pdf" download>Technical report, Phases 1–5 (PDF, 69 pages) →</a>
+    <a href="assets/external-security-assessment-phases-1-5-plain-english.pdf" download>Plain-English explanation (PDF, 16 pages) →</a>
+  </div>
+</div>
+<div class="sample">
+  <div>
+    <span class="tag">Redacted sample</span>
+    <h3>Home-network assessment — sample report</h3>
+    <p>14 prioritised findings with evidence, read-only reproduction steps and a remediation sequence, drawn from a 313-file evidence tree with a SHA-256 integrity manifest. Addresses, identifiers and endpoint paths are masked in this public copy.</p>
   </div>
   <a href="assets/sample-security-assessment.pdf" download>Download the redacted sample (PDF, 6 pages) →</a>
 </div>
