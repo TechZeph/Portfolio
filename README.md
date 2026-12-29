@@ -29,9 +29,12 @@ GitHub Pages URL: `https://<username>.github.io/portfolio/`
 
 ## Screenshots
 
-`assets/*.png` were captured 2026-12-27 from the live sites, 1 viewport each. Re-capture
-with any screenshot tool if a site changes. `dukespoboys.com` was left out on purpose
-(holding page); once the Duke's menu demo is ready it can become a fourth "demo" card.
+`assets/*.webp` are **full-page** screenshots captured 2026-12-29 from the live sites at a
+1280px viewport, trimmed to the page's full scroll height and saved 1000px wide (WebP). Cards
+show the whole page top to bottom — no cropping. Re-capture the same way if a site changes
+(chrome headless `--window-size=1280,<tall>` then crop to `scrollHeight`).
+`dukespoboys.com` was left out on purpose (holding page); once the Duke's menu demo is ready
+it can become another "demo" card.
 `NG Electrical Services` was removed 2026-12-29 — that rebuild isn't live yet, so it isn't
 Zeph's work on display.
 
