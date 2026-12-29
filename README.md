@@ -29,10 +29,13 @@ GitHub Pages URL: `https://<username>.github.io/portfolio/`
 
 ## Screenshots
 
-`assets/*.webp` are **full-page** screenshots captured 2026-12-29 from the live sites at a
-1280px viewport, trimmed to the page's full scroll height and saved 1000px wide (WebP). Cards
-show the whole page top to bottom — no cropping. Re-capture the same way if a site changes
-(chrome headless `--window-size=1280,<tall>` then crop to `scrollHeight`).
+`assets/*.webp` are **hero-only** screenshots captured 2026-12-29 from the live sites at a
+1280px viewport: the clip runs from the top of the page (header nav included) down to the
+bottom of the first `section.hero`, so each card shows the first screen only — no mid-section
+crops. Saved 1000px wide (WebP, quality 84). Re-capture the same way if a site changes:
+`node scripts/hero-shot.js https://site out.png` (viewport 1280x900, clips from page top down to
+the bottom of `section.hero`), then downscale to 1000px wide WebP — see the comment at the top
+of that script.
 `dukespoboys.com` was left out on purpose (holding page); once the Duke's menu demo is ready
 it can become another "demo" card.
 `NG Electrical Services` was removed 2026-12-29 — that rebuild isn't live yet, so it isn't
