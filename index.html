@@ -24,8 +24,6 @@
   .card .body p{margin:0 0 12px;color:var(--dim);font-size:.93rem;flex:1}
   .card a{color:var(--accent);font-size:.9rem;text-decoration:none;font-weight:600}
   .card a:hover{text-decoration:underline}
-  .card a + a{margin-top:6px;color:var(--dim);font-weight:500}
-  .card a + a:hover{color:var(--accent)}
   .tag{display:inline-block;font-size:.72rem;font-weight:600;color:var(--accent);border:1px solid #3a3320;background:#1b180e;padding:3px 8px;border-radius:99px;margin-bottom:10px;letter-spacing:.04em;text-transform:uppercase}
   .sample{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:18px 20px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
   .sample h3{margin:0 0 6px;font-size:1.05rem}
@@ -38,8 +36,6 @@
   .project p{margin:0;color:var(--dim);font-size:.93rem}
   .project ul{margin:12px 0 0;padding-left:18px;color:var(--dim);font-size:.9rem}
   .project li{margin-bottom:5px}
-  .project .repo{display:inline-block;margin-top:12px;color:var(--accent);font-size:.9rem;font-weight:600;text-decoration:none}
-  .project .repo:hover{text-decoration:underline}
   footer{border-top:1px solid var(--line);margin-top:64px;padding:28px 0 56px;color:var(--dim);font-size:.9rem}
   footer a{color:var(--ink)}
 </style>
@@ -61,7 +57,6 @@
       <h3>S.H Fencing &amp; Landscape Services</h3>
       <p>Fencing and landscaping company in Beeston, Nottingham — services, gallery, service-area page and enquiry route.</p>
       <a href="https://sh-landscapes.com">sh-landscapes.com →</a>
-      <a href="https://github.com/TechZeph/sh-landscapes.com">source on GitHub →</a>
     </div>
   </div>
   <div class="card">
@@ -71,7 +66,6 @@
       <h3>Glynn Smith Driver Training</h3>
       <p>Manual driving instructor site — lesson info, testimonials and a booking enquiry path.</p>
       <a href="https://glynn-smith.co.uk">glynn-smith.co.uk →</a>
-      <a href="https://github.com/TechZeph/glynn-smith.co.uk">source on GitHub →</a>
     </div>
   </div>
 </div>
@@ -90,13 +84,14 @@
   <div class="project">
     <span class="tag">Automation</span>
     <h3>Menu ingestion</h3>
-    <p>Photos and PDFs of restaurant menus turned into structured, editable data — validated by a schema, ready for a CMS.</p>
+    <p>Photos and PDFs of printed menus become structured, editable menu data — sections, dishes, descriptions, prices, dietary tags and allergen claims — safe to load into a CMS after review.</p>
     <ul>
-      <li>Structured extraction from images/PDF</li>
-      <li>Schema-validated output (sections, dishes, allergens)</li>
-      <li>LLM-assisted, with guards against degenerate output</li>
+      <li>Handles real, scruffy printed menus and PDFs, not clean templates</li>
+      <li>Every extraction must pass a strict typed schema gate — malformed or runaway output is rejected, not imported</li>
+      <li>Document text is treated as untrusted input: instructions hidden in a menu can't steer the extractor</li>
+      <li>Allergen claims recorded only where the menu explicitly states them, and never auto-marked verified — a human confirms in the CMS before publishing</li>
+      <li>Output arrives as an editable draft: merge duplicates, correct prices, confirm allergens, then publish</li>
     </ul>
-    <a class="repo" href="https://github.com/TechZeph/hosp-core">hosp-core on GitHub →</a>
   </div>
   <div class="project">
     <span class="tag">AI &amp; CMS</span>
@@ -104,10 +99,9 @@
     <p>An internal CMS that turns menu and allergen data into a live, styled site — built for small food businesses.</p>
     <ul>
       <li>Per-client custom domains, DNS and SSL</li>
-      <li>Allergen matrix as a first-class object</li>
-      <li>Publish pipeline with a quality gate</li>
+      <li>Allergen matrix as a first-class object, with its own verification gate</li>
+      <li>Publish pipeline with a quality gate: drafts never reach the live site until checks pass</li>
     </ul>
-    <a class="repo" href="https://github.com/TechZeph/hosp-core">hosp-core on GitHub →</a>
   </div>
 </div>
 

@@ -37,9 +37,10 @@ Zeph's work on display.
 
 ## GitHub links
 
-Each project card links to its GitHub repo (`sh-landscapes.com`, `glynn-smith.co.uk`) and
-both case notes point at `hosp-core`. Those repos are **private**: the links will 404 for
-visitors until they're made public (or the links should be removed again).
+None — project repos are private. Website cards link only to the live site; the two case
+notes describe how the automation works without exposing the implementation. `hosp-core`
+stays private: it is the commercial product (pricing, marketing, research and prompts live
+in the repo), so publishing it would give away the business playbook.
 
 ## Project list
 
