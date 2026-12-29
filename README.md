@@ -57,8 +57,7 @@ labels). Source of truth is
 `~/Workspace/repos/cairn-services/reports/floorgiants-endtoend-2026-12-28/portfolio-redacted/`
 (mirrors in the engagement repo and the vault); the redaction scripts and mapping stay in
 `cairn-services/scripts/` and are never published. Rebuild with `build_report_pdf.py` on the
-specs in that folder. **Publishing needs the client's consent** — the engagement is real, even
-though the copy is anonymised.
+specs in that folder. **Client consent to publish the redacted copy confirmed 2026-12-29.**
 
 ## GitHub links
 
