@@ -32,6 +32,14 @@ GitHub Pages URL: `https://<username>.github.io/portfolio/`
 `assets/*.png` were captured 2026-12-27 from the live sites, 1 viewport each. Re-capture
 with any screenshot tool if a site changes. `dukespoboys.com` was left out on purpose
 (holding page); once the Duke's menu demo is ready it can become a fourth "demo" card.
+`NG Electrical Services` was removed 2026-12-29 — that rebuild isn't live yet, so it isn't
+Zeph's work on display.
+
+## GitHub links
+
+Each project card links to its GitHub repo (`sh-landscapes.com`, `glynn-smith.co.uk`) and
+both case notes point at `hosp-core`. Those repos are **private**: the links will 404 for
+visitors until they're made public (or the links should be removed again).
 
 ## Project list
 
